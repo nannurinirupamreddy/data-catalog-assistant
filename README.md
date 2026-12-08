@@ -13,7 +13,7 @@ so a reviewer can check it in one click. A Claude Code skill tells the model how
 
 | File | Contents |
 |---|---|
-| `catalog/tables.yaml` | 10 canonical tables, 49 typed and described fields |
+| `catalog/tables.yaml` | 10 canonical tables, 54 typed and described fields |
 | `catalog/rules.md` | 10 business rules (BR-01 to BR-10) |
 | `catalog/legacy_mapping.csv` | 32 legacy-to-canonical field mappings from 3 legacy systems, each with its transform |
 

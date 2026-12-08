@@ -1,0 +1,33 @@
+legacy_system,legacy_table,legacy_field,canonical_table,canonical_field,transform
+FLEETMASTER,CARMSTR,CAR_INIT,railcar,car_mark,Trim spaces and upper-case
+FLEETMASTER,CARMSTR,CAR_NBR,railcar,car_number,Strip leading zeros
+FLEETMASTER,CARMSTR,EQP_TYP,railcar,car_type_code,Copy as is
+FLEETMASTER,CARMSTR,BLT_DT,railcar,built_date,Convert YYMMDD to a date; years 00-29 are 2000s
+FLEETMASTER,CARMSTR,CAR_STS,railcar,status,"Map A->ACTIVE, S->IN_SHOP, H->STORED, X->RETIRED"
+FLEETMASTER,CARMSTR,HOME_STN,railcar,home_location_id,Look up location_id by station code
+FLEETMASTER,EQPTYP,TYP_CD,car_type,car_type_code,Copy as is
+FLEETMASTER,EQPTYP,GRS_WT,car_type,max_gross_weight_lbs,Multiply by 1000 (legacy stores thousands of pounds)
+FLEETMASTER,EQPTYP,LIFE_YRS,car_type,service_life_years,Copy as is
+LEASEPRO,CUSTMSTR,CUST_NM,customer,legal_name,Trim spaces
+LEASEPRO,CUSTMSTR,CR_RTG,customer,credit_tier,"Map 1->A, 2->B, 3 or 4->C"
+LEASEPRO,CUSTMSTR,BILL_CTRY,customer,billing_country,Convert three-letter codes to two-letter ISO codes
+LEASEPRO,LSEHDR,LSE_NO,lease,lease_id,Assign new surrogate key; keep LSE_NO in a cross-reference table
+LEASEPRO,LSEHDR,LSE_TYP,lease,lease_type,"Map F->FULL_SERVICE, N->NET"
+LEASEPRO,LSEHDR,EFF_DT,lease,start_date,Convert to a date
+LEASEPRO,LSEHDR,EXP_DT,lease,end_date,Convert to a date
+LEASEPRO,LSEHDR,MTH_RT,lease,monthly_rate_usd,Divide by 100 (legacy stores cents)
+LEASEPRO,LSEDTL,ON_DT,lease_line,on_lease_date,Convert to a date
+LEASEPRO,LSEDTL,OFF_DT,lease_line,off_lease_date,Convert to a date; 99999999 means still on lease (null)
+SHOPTRAK,RPRHDR,SHOP_CD,repair_order,shop_location_id,Look up location_id by SPLC
+SHOPTRAK,RPRHDR,ARR_DT,repair_order,opened_date,Convert to a date
+SHOPTRAK,RPRHDR,REL_DT,repair_order,closed_date,Convert to a date; blank means still in the shop (null)
+SHOPTRAK,RPRHDR,RESP_PTY,repair_order,bill_to,"Map O->LESSOR, L->LESSEE"
+SHOPTRAK,RPRDTL,JOB_CD,repair_line,job_code,Copy as is
+SHOPTRAK,RPRDTL,WHY_MD,repair_line,why_made_code,Pad to two digits
+SHOPTRAK,RPRDTL,LBR_HRS,repair_line,labor_hours,Copy as is
+SHOPTRAK,RPRDTL,MATL_AMT,repair_line,material_cost_usd,Divide by 100 (legacy stores cents)
+SHOPTRAK,INSP,INSP_TYP,inspection,inspection_type,"Map TQ->TANK_QUALIFICATION, SV->SAFETY_VALVE"
+SHOPTRAK,INSP,NXT_DUE,inspection,next_due_date,Convert to a date
+LEASEPRO,INVHDR,INV_STS,invoice,status,"Map D->DRAFT, S->SENT, P->PAID, Z->DISPUTED"
+LEASEPRO,CUSTMSTR,CUST_NO,customer,customer_id,Assign new surrogate key; keep CUST_NO in a cross-reference table
+LEASEPRO,LSEHDR,CUST_NO,lease,customer_id,Look up the new customer_id through the CUST_NO cross-reference

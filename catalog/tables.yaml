@@ -1,0 +1,96 @@
+# Canonical data model for a fictional railcar leasing and repair company ("Northline Rail").
+# Every table and field here is invented for this demo. No real company data.
+
+railcar:
+  description: One row per railcar in the fleet, owned or managed.
+  fields:
+    car_id: {type: integer, description: Surrogate key for the railcar.}
+    car_mark: {type: string, description: "Reporting mark of the owner, such as NLRX. Four letters ending in X for private owners."}
+    car_number: {type: string, description: "Numeric part of the car's identity. car_mark plus car_number is unique across North America."}
+    car_type_code: {type: string, description: "Equipment type code, such as T105 for a pressurized tank car. Links to car_type."}
+    built_date: {type: date, description: Date the car was built. Used to compute the car's retirement age.}
+    status: {type: string, description: "Fleet status: ACTIVE, IN_SHOP, STORED, or RETIRED."}
+    home_location_id: {type: integer, description: Location where the car is normally stored. Links to location.}
+
+car_type:
+  description: Lookup of railcar equipment types.
+  fields:
+    car_type_code: {type: string, description: "Primary key, such as T105, C114, or B312."}
+    category: {type: string, description: "Broad category: TANK, COVERED_HOPPER, BOXCAR, or GONDOLA."}
+    max_gross_weight_lbs: {type: integer, description: "Maximum allowed loaded weight in pounds, usually 286000."}
+    service_life_years: {type: integer, description: Number of years the car may stay in interchange service.}
+
+customer:
+  description: Companies that lease railcars.
+  fields:
+    customer_id: {type: integer, description: Surrogate key for the customer.}
+    legal_name: {type: string, description: Registered legal name of the customer.}
+    credit_tier: {type: string, description: "Internal credit rating A, B, or C. Set by the credit team."}
+    billing_country: {type: string, description: Two-letter country code where invoices are sent.}
+
+lease:
+  description: A lease contract between the company and one customer.
+  fields:
+    lease_id: {type: integer, description: Surrogate key for the lease.}
+    customer_id: {type: integer, description: Customer who signed the lease. Links to customer.}
+    lease_type: {type: string, description: "FULL_SERVICE (we pay for maintenance) or NET (the customer pays)."}
+    start_date: {type: date, description: First day the lease is in effect.}
+    end_date: {type: date, description: Last day of the lease term.}
+    monthly_rate_usd: {type: decimal, description: Rent per car per month in US dollars.}
+
+lease_line:
+  description: One row per railcar on a lease.
+  fields:
+    lease_line_id: {type: integer, description: Surrogate key for the lease line.}
+    lease_id: {type: integer, description: Lease this line belongs to. Links to lease.}
+    car_id: {type: integer, description: Railcar on the lease. Links to railcar.}
+    on_lease_date: {type: date, description: Date the car was delivered to the customer.}
+    off_lease_date: {type: date, description: Date the car was returned. Null while the car is still on lease.}
+
+repair_order:
+  description: One repair visit of a railcar to a shop.
+  fields:
+    repair_order_id: {type: integer, description: Surrogate key for the repair order.}
+    car_id: {type: integer, description: Railcar being repaired. Links to railcar.}
+    shop_location_id: {type: integer, description: Shop where the work is done. Links to location.}
+    opened_date: {type: date, description: Date the car arrived at the shop.}
+    closed_date: {type: date, description: Date the car was released. Null while the car is still in the shop.}
+    bill_to: {type: string, description: "Who pays: LESSOR (us) or LESSEE (the customer)."}
+
+repair_line:
+  description: One job or part on a repair order.
+  fields:
+    repair_line_id: {type: integer, description: Surrogate key for the repair line.}
+    repair_order_id: {type: integer, description: Repair order this line belongs to. Links to repair_order.}
+    job_code: {type: string, description: "AAR job code describing the work, such as a wheelset change."}
+    why_made_code: {type: string, description: AAR code explaining why the work was needed.}
+    labor_hours: {type: decimal, description: Hours of shop labor billed on this line.}
+    material_cost_usd: {type: decimal, description: Cost of parts on this line in US dollars.}
+
+inspection:
+  description: Scheduled safety inspections and tests of a railcar.
+  fields:
+    inspection_id: {type: integer, description: Surrogate key for the inspection.}
+    car_id: {type: integer, description: Railcar inspected. Links to railcar.}
+    inspection_type: {type: string, description: "Type of test, such as TANK_QUALIFICATION or SAFETY_VALVE."}
+    performed_date: {type: date, description: Date the inspection was performed.}
+    next_due_date: {type: date, description: Date the next inspection of this type is due.}
+    result: {type: string, description: "PASS or FAIL."}
+
+location:
+  description: Shops, storage yards, and customer sites.
+  fields:
+    location_id: {type: integer, description: Surrogate key for the location.}
+    location_name: {type: string, description: Display name of the location.}
+    location_type: {type: string, description: "SHOP, STORAGE, or CUSTOMER_SITE."}
+    splc: {type: string, description: Standard Point Location Code that identifies the location for rail billing.}
+
+invoice:
+  description: Monthly rent and repair invoices sent to customers.
+  fields:
+    invoice_id: {type: integer, description: Surrogate key for the invoice.}
+    customer_id: {type: integer, description: Customer billed. Links to customer.}
+    invoice_month: {type: date, description: First day of the month the invoice covers.}
+    rent_amount_usd: {type: decimal, description: Total rent billed this month in US dollars.}
+    repair_amount_usd: {type: decimal, description: Total repair charges billed this month in US dollars.}
+    status: {type: string, description: "DRAFT, SENT, PAID, or DISPUTED."}

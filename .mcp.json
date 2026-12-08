@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "data-catalog": {
+      "command": "python",
+      "args": ["-m", "dca.server"]
+    }
+  }
+}

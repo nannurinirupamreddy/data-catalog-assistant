@@ -77,13 +77,15 @@ def test_tools_beat_baseline_on_test_split(cat):
 
 
 def test_mcp_server_lists_and_calls_tools():
+    from fastmcp import Client
+
     from dca import server
 
     async def go():
-        tools = await server.mcp.list_tools()
-        names = {t.name for t in tools}
-        assert {"find_field", "describe_table", "explain_rule", "map_legacy_field", "ask"} <= names
-        result = await server.mcp.call_tool("explain_rule", {"question": "BR-05"})
-        assert "rules.md#BR-05" in str(result)
+        async with Client(server.mcp) as client:
+            names = {t.name for t in await client.list_tools()}
+            assert {"find_field", "describe_table", "explain_rule", "map_legacy_field", "ask"} <= names
+            result = await client.call_tool("explain_rule", {"question": "BR-05"})
+            assert result.data["citations"] == ["catalog/rules.md#BR-05"]
 
     asyncio.run(go())

@@ -1,6 +1,6 @@
 # Data Catalog Assistant
 
-An MCP server that answers questions about a data model, its business rules, and how old system fields
+An MCP server (built with [FastMCP](https://gofastmcp.com)) that answers questions about a data model, its business rules, and how old system fields
 map into it. Every answer comes with a citation to the exact field, rule, or mapping row it came from,
 so a reviewer can check it in one click. A Claude Code skill tells the model how to use the tools.
 

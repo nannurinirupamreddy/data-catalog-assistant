@@ -4,15 +4,12 @@ Run:  python -m dca.server     (stdio transport, for Claude Code or any MCP clie
 """
 from __future__ import annotations
 
-try:  # MCP Python SDK 2.x
-    from mcp.server.mcpserver import MCPServer as _Server
-except ImportError:  # SDK 1.x
-    from mcp.server.fastmcp import FastMCP as _Server
+from fastmcp import FastMCP
 
 from dca.catalog import Answer, Catalog
 
 catalog = Catalog()
-mcp = _Server("data-catalog")
+mcp = FastMCP("data-catalog")
 
 
 def _out(a: Answer) -> dict:
